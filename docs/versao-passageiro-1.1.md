@@ -22,6 +22,7 @@ Diálogos têm papel semântico, rótulo, contenção de foco e bloqueio do fund
 - 11 testes automatizados de domínio aprovados.
 - 18 verificações de interface aprovadas no navegador do Android, incluindo ciclo completo, agendamento, histórico, cancelamento, favoritos, recuperação e renderização segura de texto.
 - Layout verificado sem transbordamento horizontal em 360×780, 390×844, 768×1024 e 1280×900.
+- Entrada de endereço também verificada com teclado aberto no Android: rodapé dentro da área visível, sem transbordamento horizontal.
 - Compilação web e sincronização Capacitor aprovadas sem executar Gradle local.
 - Os resultados locais estão em `artifacts/ux-redesign/`, ignorados pelo Git.
 
@@ -29,7 +30,7 @@ A validação de TalkBack não foi realizada. A solicitação nativa de localiza
 
 ## Distribuição de desenvolvimento
 
-O build debug usa `com.vamo.app.preview` e o nome **Vamo Prévia**, preservando a instalação antiga. A assinatura é persistente, com keystore PKCS12 mantido em GitHub Secrets. O arquivo privado e sua senha não são adicionados ao Git nem ao artefato de download. A assinatura de produção deverá ser independente.
+O build debug usa `com.vamo.app.preview` e o nome **Vamo Prévia**, preservando a instalação antiga. A assinatura é persistente, com keystore PKCS12 mantido em GitHub Secrets. O arquivo privado e sua senha não são adicionados ao Git nem ao artefato de download. O manifesto desativa backup do aplicativo para reduzir cópias automáticas dos dados locais da prévia. A assinatura de produção deverá ser independente.
 
 ## O que falta para operar viagens reais
 
