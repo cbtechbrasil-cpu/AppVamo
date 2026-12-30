@@ -2,6 +2,10 @@
 
 Protótipo responsivo de um aplicativo de corridas, em português.
 
+## Produto e evolução
+
+- [Auditoria funcional e plano de amadurecimento](docs/auditoria-uber-vamo-2026-12-30.md): evidências observadas, problemas encontrados no código, prioridades e critérios de aceite. A cobertura da referência depende da navegação autorizada no aparelho; consulte o estado da auditoria no documento.
+
 ## Executar
 
 ```sh
