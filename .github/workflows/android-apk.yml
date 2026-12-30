@@ -44,12 +44,25 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0 build-tools;36.0.0'
 
-      - name: Instalar dependências e sincronizar Android
+      - name: Instalar dependências, testar e sincronizar Android
         run: |
           npm ci
+          npm test
           npm run android:sync
 
+      - name: Preparar assinatura persistente da prévia
+        env:
+          VAMO_PREVIEW_KEYSTORE_B64: ${{ secrets.VAMO_PREVIEW_KEYSTORE_B64 }}
+        run: |
+          test -n "$VAMO_PREVIEW_KEYSTORE_B64" || { echo 'Configure o segredo VAMO_PREVIEW_KEYSTORE_B64 para manter a assinatura das atualizações.'; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vamo-signing"
+          printf '%s' "$VAMO_PREVIEW_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/vamo-signing/preview.keystore"
+          chmod 600 "$RUNNER_TEMP/vamo-signing/preview.keystore"
+
       - name: Gerar APK de teste
+        env:
+          VAMO_PREVIEW_KEYSTORE_PATH: ${{ runner.temp }}/vamo-signing/preview.keystore
+          VAMO_PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.VAMO_PREVIEW_KEYSTORE_PASSWORD }}
         run: |
           chmod +x android/gradlew
           bash scripts/android.sh build --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=512m'
@@ -71,5 +84,6 @@ jobs:
           ## APK Vamo gerado
           Baixe **vamo-android-debug** na seção **Artifacts** desta execução.
           Extraia o ZIP e abra **vamo-debug.apk** no Android para instalar.
-          Este é um aplicativo de demonstração com assinatura de depuração.
+          Esta prévia tem identificador com.vamo.app.preview e assinatura persistente de desenvolvimento.
+          O app Vamo Prévia pode ser instalado ao lado do protótipo anterior.
           SUMMARY

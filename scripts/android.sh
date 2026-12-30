@@ -27,7 +27,7 @@ case "${1:-build}" in
     [[ -f artifacts/vamo-debug.apk ]] || { echo 'Execute npm run android:build primeiro.'; exit 1; }
     # ANDROID_SERIAL can select a device when more than one is connected.
     adb install -r artifacts/vamo-debug.apk
-    adb shell am start -n com.vamo.app/.MainActivity
+    adb shell am start -n com.vamo.app.preview/com.vamo.app.MainActivity
     ;;
   *) echo 'Uso: bash scripts/android.sh {build|devices|install}'; exit 1 ;;
 esac
