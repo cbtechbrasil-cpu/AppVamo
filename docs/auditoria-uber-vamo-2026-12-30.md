@@ -4,40 +4,111 @@ Data: 30/12/2026. Plataforma: Xiaomi com Android 13, tela física 720 × 1650. U
 
 ## Estado da auditoria e método
 
-**Em andamento.** A tela inicial do Uber foi inspecionada no aparelho. A revisão estática do Vamo foi realizada. A exploração das demais telas depende da permissão de entrada por USB no Xiaomi ou da navegação manual pelo proprietário. Uma tentativa de toque retornou `INJECT_EVENTS`; isso é uma restrição do aparelho, não uma falha do Uber.
+**Concluída no escopo observacional e de pré-confirmação.** Após o proprietário liberar a entrada por USB, foram percorridos busca, cotação, detalhes da categoria/preço, agendamento, edição de embarque, paradas, favoritos, seletor de passageiro, histórico, detalhe de viagem, recibo, atendimento, conta, carteira, segurança, configurações, acessibilidade, privacidade e catálogo. Não foi solicitada corrida, confirmada reserva, efetuado pagamento, enviado relato/avaliação ou alterada configuração da conta do Uber.
+
+A revisão do Vamo combina leitura do código com reprodução funcional na WebView do APK instalado no mesmo aparelho. A verificação da WebView foi feita somente no Vamo. Não houve compilação Android local durante a auditoria.
+
+Não se trata de certificação da operação interna do Uber: despacho de motoristas, viagem ativa, cobrança nova, atendimento humano, funcionamento do lado motorista, falhas de rede e permissões negadas continuam fora da cobertura executada.
 
 Classificação das evidências:
 
 - **Observado:** visto diretamente na interface do aparelho.
 - **Código:** comportamento identificado no código-fonte do Vamo; não equivale a uma execução de teste.
+- **Reproduzido:** comportamento exercitado na WebView do Vamo instalado e registrado em resultado estruturado.
 - **Proposto:** requisito para o Vamo, sem afirmar que corresponde à implementação interna do Uber.
 - **Não verificado:** fluxo não percorrido, dependência não conectada ou etapa que exigiria uma viagem/transação real.
 
-Capturas e árvores de interface ficam em `artifacts/audit-uber/`, fora do Git. Este relatório não reproduz endereços recentes, nome do passageiro, histórico pessoal ou dados financeiros da conta. A análise usa a navegação visível; não inspeciona tráfego privado, código interno ou controles de segurança do Uber.
+Capturas e árvores de interface ficam em `artifacts/audit-uber/`, fora do Git. Este relatório não reproduz endereços recentes, nome do passageiro, histórico pessoal, código de embarque ou dados financeiros da conta. A captura e a árvore da tela de código pessoal foram descartadas, mantendo apenas uma observação sem o código. O formulário de cartão foi observado sem preenchimento; sua captura não produziu imagem utilizável e não foi contornada.
 
-## Conclusão preliminar
+As capturas `03` e `04` foram feitas durante transições e não são usadas como prova visual da tela final. Alguns arquivos registram carregamento; observações finais usam capturas posteriores ou a tela já carregada. A análise não inspeciona tráfego privado, código interno ou controles de segurança do Uber.
+
+## Conclusão
 
 O Vamo é um protótipo visual instalável. Ainda não é um serviço de transporte operacional. A prioridade é tornar o fluxo coerente e persistente, com estados de viagem e confirmação explícita, antes de integrar localização, orçamento, motoristas e pagamentos.
 
-O aprendizado inicial da referência é de organização da jornada: busca de destino em destaque, agendamento acessível na entrada, destinos recentes e navegação principal persistente. O Vamo deve desenvolver sua própria identidade visual e concentrar o primeiro lançamento no pedido de uma viagem.
+O principal aprendizado da referência é a continuidade da jornada: o lugar escolhido vira rota, a rota recebe opções e condições, e uma viagem já realizada permanece acessível com recibo e ajuda contextual. O Vamo precisa dessa continuidade antes de ampliar seu catálogo. Deve manter identidade visual própria e concentrar o primeiro lançamento no pedido de uma viagem.
+
+Foram identificados **18 problemas no Vamo**. A seção de reprodução abaixo documenta falhas exercitadas no APK, incluindo divergência da partida, perda de estado, omissão do horário/pagamento e inconsistências de favoritos/histórico. O próximo incremento recomendado é uma versão de demonstração coerente e persistente, seguida de integrações reais em etapas.
 
 ## Cobertura da referência no aparelho
 
 | Fluxo | Estado | Evidência e limite |
 |---|---|---|
 | Início | Observado | Busca de destino, atalho de agendamento, localização atual, caixa de entrada, dois itens recentes e navegação inferior. Captura `01-home`. |
-| Catálogo na entrada | Observado | Atalhos para viagem, moto, entrega de itens e outro serviço. A disponibilidade operacional não foi testada. |
-| Busca de destino | Pendente | Toque de entrada bloqueado pelo aparelho. |
-| Seleção/ajuste da partida | Pendente | Só o acesso à localização atual foi visto na entrada. |
-| Rotas, categorias e orçamento | Pendente | Não foi aberto um resultado de busca. |
-| Agendamento | Pendente | Atalho visto; formulário e confirmação não percorridos. |
-| Carteira e pagamento | Pendente | Nenhuma alteração de método ou transação realizada. |
-| Atividade e detalhes de viagem | Pendente | Aba vista na entrada; lista e detalhes não percorridos. |
-| Conta, configurações e ajuda | Pendente | Aba de conta vista; conteúdo não percorrido. |
+| Catálogo | Observado | Início e aba Opções: viagem, moto, entrega, reserva e modalidades para públicos específicos. Serviço anunciado não comprova oferta real. Captura `44-servicos`. |
+| Busca de destino | Observado | Pesquisa digitada de um lugar público, resultados com nome/endereço/distância, opção de outra cidade e mais resultados; seleção levou à cotação. `05–07`. |
+| Seleção/ajuste da partida | Observado | Edição textual e acesso ao mapa com instrução de arrastar marcador. Não foi confirmado um novo embarque. `17–18`. |
+| Rotas, categorias e orçamento | Observado | Rota, preço, capacidade, horários estimados e aviso de oferta limitada; detalhe da categoria e composição de preço. Não foi pressionada a ação final “Escolher”. `07–09`. |
+| Agendamento | Observado | Seletores de data/hora, alternância partida/chegada, duração, fuso e condições exibidas. Não foi confirmada reserva. `15–16`. |
+| Paradas | Observado | Editor com partida, destino numerado, campo para nova parada, remoção e alças de ordenação. Não foi executada uma rota com paradas. `19`. |
+| Passageiro | Observado | Seletor do usuário atual e acesso para adicionar contato. Nenhum contato foi escolhido/criado ou notificado. `20`. |
+| Favoritos | Observado | Lista de locais salvos com edição e adição. Nenhum endereço pessoal foi modificado. `22`. |
+| Pagamento da viagem | Observado | Método atual, perfil pessoal/corporativo, saldo, métodos cadastrados, cadastro e vouchers. Sem alteração ou transação. `11–13`. |
+| Carteira | Observado | Saldo, recarga, métodos, perfis e vouchers em área própria. Nenhuma recarga, compra ou envio de presente foi iniciado. `36–37`. |
+| Atividade | Observado | Lista com categoria, data, valor, parada/cancelamento e atalhos de avaliação/reagendamento. Nenhum desses atalhos transacionais foi confirmado. `27`. |
+| Detalhe e recibo | Observado | Viagem histórica, mapa, horários, total, componentes da cobrança e método; somente leitura de registro existente. `28–30`. |
+| Ajuda vinculada à viagem | Observado | Perda de objeto, segurança, atendimento e informações de privacidade. Ao abrir atendimento, o app carregou um assistente automático; saímos sem enviar texto ou resposta. `30–34`. |
+| Conta/configurações | Observado | Perfil, acesso a ajuda/carteira/segurança/mensagens e configurações de aparência, faturamento, acessibilidade e comunicação. Sem editar perfil ou preferências. `35,40`. |
+| Central de segurança | Observado | Entradas para verificação de embarque por código, áudio, contatos, acompanhamento e verificações de segurança; tela de código lida sem alterar seu estado. Recursos em viagem não foram acionados. `38` e observação `39`. |
+| Acessibilidade | Observado | Preferências opcionais de comunicação, coordenação do embarque e modo simplificado. Não foram alteradas nem foram inferidas condições de saúde do passageiro. TalkBack não foi testado. `41`. |
+| Privacidade | Observado | Controles anunciados para localização, marketing, exposição da atividade e conta. Não foram executadas solicitações de dados, exclusão ou alterações. `34,42–43`. |
 | Busca de motorista, embarque e viagem | Não verificado | Depende de solicitar uma corrida real. |
-| Cancelamento, cobrança, recibo e avaliação | Não verificado | Depende de uma viagem/transação real ou ambiente de testes autorizado. |
+| Nova cobrança, cancelamento ativo e avaliação enviada | Não verificado | A listagem de cancelamento e um recibo histórico foram vistos; não foi criado novo evento financeiro ou de avaliação. |
+| Autenticação/cadastro/logout | Não verificado | A conta já estava autenticada; não foi encerrada sua sessão. |
+| Mensagens privadas e notificações entregues | Não verificado | Entradas vistas; leitura de conversas privadas e disparos de notificações não foram necessários para a auditoria. |
 | Operação do motorista e administração | Não verificado | Sem acesso aos respectivos aplicativos e sistemas. |
 | Rede ruim, localização negada e recuperação | Não verificado | Não foram modificadas as configurações de rede/localização da conta usada como referência. |
+
+Preços, tempos e opções observados pertencem à sessão e à região daquele instante. Não constituem tabela tarifária, compromisso de disponibilidade ou regra que o Vamo deva copiar.
+
+## O que a referência muda no desenho do Vamo
+
+| Área | Aprendizado observado | Decisão proposta para o Vamo |
+|---|---|---|
+| Entrada | Busca, recentes e navegação têm acessos distintos. | Tela inicial focada em destino; aba Viagens e aba Conta com nomes visíveis. |
+| Localização | Um lugar tem identidade/endereço; o embarque pode ser ajustado no mapa. | Separar texto de busca, lugar selecionado e ponto de encontro. |
+| Catálogo | Tipo de serviço, categoria, preço e disponibilidade aparecem com contexto. | Começar com transporte de passageiros; habilitar categorias somente quando houver oferta. Entregas ficam fora do primeiro ciclo. |
+| Tempo | O seletor diferencia partir de chegar e apresenta duração/fuso. | Entregar primeiro “Agora” e “Agendar partida” completos; chegada programada é evolução posterior. |
+| Preço | Cotação e composição de preço têm telas próprias. | Exibir estimativa, validade e condições próprias antes de confirmar; recibo usa valores finais do servidor. |
+| Pagamento | Carteira administra métodos; pedido escolhe um método. | Duas responsabilidades e telas separadas, compartilhando o identificador do método. |
+| Histórico | Resultado da viagem permanece acessível e tem ações contextuais. | Guardar concluídas/canceladas, detalhe, recibo e ajuda por identificador de viagem. |
+| Segurança | Recursos configuráveis têm instruções e consequências. | Planejar identificação de motorista/veículo e embarque verificado no piloto operacional; não simular proteção real com um selo visual. |
+| Acessibilidade | Preferências tratam encontro e comunicação, além de aparência. | Interface assistiva testada e instruções opcionais de embarque; coletar apenas o necessário e com escolha do passageiro. |
+| Suporte | Entrada vinculada à viagem pode iniciar um assistente automático. | Distinguir ler ajuda de iniciar atendimento; informar quando houver automação e preservar contexto sem duplicar respostas. |
+| Privacidade | A pessoa encontra controles e explicações sobre exposição dos dados. | Informar finalidade, permissões, acesso e retenção; prever controles no produto e restrições efetivas no backend. |
+
+Recursos como assinatura, presentes, perfis corporativos, passageiros convidados, adolescentes, entregas e reserva por horário de chegada devem ficar depois do ciclo básico. A auditoria não demonstrou necessidade de copiá-los para o MVP.
+
+### Fricções observadas que não devemos repetir
+
+- A entrada tem grande destaque promocional e vários serviços concorrendo com a busca. Para um produto novo com uma função principal, o Vamo pode apresentar um caminho mais direto para pedir viagem.
+- Endereços extensos ficam truncados em campos e cabeçalhos. O Vamo deve permitir conferir o endereço completo e o ponto de encontro na revisão.
+- Há camadas diferentes de lista de categorias, detalhe, edição de rota e teclado. O botão Voltar do Vamo deve distinguir fechar teclado, fechar painel, voltar à etapa anterior e sair, preservando o rascunho.
+- Na sessão observada, o assistente automático mostrou duas mensagens consecutivas com o mesmo conteúdo. Não foi investigada a causa; o Vamo deve evitar duplicação visual de eventos/mensagens e deixar claro quando o atendimento é automatizado.
+- A seleção de um destino passou a aparecer nos recentes mesmo sem solicitar corrida. Recentes de busca e histórico de viagens são conceitos separados e não devem ser apresentados como equivalentes no Vamo.
+- A lista de atividades mostra dia/mês; o recibo permite conferir a data histórica completa. No Vamo, diferenciar data da solicitação, embarque e conclusão e apresentar o ano quando necessário.
+
+Esses pontos descrevem a sessão inspecionada e decisões de produto. Não são uma avaliação estatística do Uber nem uma investigação de seus sistemas internos.
+
+## Falhas reproduzidas no Vamo instalado
+
+Os testes abaixo interagiram com os controles e leram o DOM da própria WebView do Vamo. Usaram valores de teste, sem dados extraídos da conta do Uber, rede de motoristas ou cobrança. O resultado bruto está em `artifacts/audit-uber/vamo-runtime.json`; capturas `45–46` registram a interface. O Vamo foi recarregado ao final e o Uber voltou à frente na tela inicial.
+
+| Reprodução | Procedimento | Resultado observado | Achados relacionados |
+|---|---|---|---|
+| R01 | Trocar a origem por “Praça de teste, 42” e iniciar simulação. | A confirmação continua com a partida fixa original. | V01, V03 |
+| R02 | Agendar para outro dia às 09:30 e iniciar simulação. | Botão mostra somente 09:30; a confirmação não contém a data escolhida. | V02 |
+| R03 | Selecionar Pix e iniciar simulação. | Seletor muda para Pix; a confirmação não informa esse método. | V10 |
+| R04 | Fechar o painel com X e abrir Viagens. | Informa simulação em andamento sem uma tela própria para recuperar seu acompanhamento. | V05 |
+| R05 | Encerrar a simulação e abrir Viagens. | Informa que não existem viagens, sem registrar a simulação encerrada. | V11 |
+| R06 | Tocar em Casa, cujo texto pede adicionar endereço. | Preenche um destino fixo; nenhum editor é aberto. | V09 |
+| R07 | Após selecionar Casa, digitar outro destino. | Campo muda; o marcador mantém Casa. | V08 |
+| R08 | Recarregar a WebView após mudar origem, destino, horário e pagamento. | Todos voltam aos valores iniciais; o rascunho não é recuperado. Isso verifica recarga da página, não morte do processo pelo Android. | V04 |
+| R09 | Digitar destino arbitrário sem selecionar sugestão e pedir simulação. | O pedido é aceito; não existe validação de lugar. | V07 |
+| R10 | Inspecionar o painel aberto. | Elemento não declara `role=dialog` nem `aria-modal`. Não foi realizado teste com TalkBack. | V13 |
+| R11 | Medir a entrada no aparelho. | Viewport CSS de 450 × 953; início do botão de pedido em y≈1318, abaixo da primeira tela; texto visual das abas com tamanho 0 px. | V14, V15 |
+
+Essas reproduções demonstram problemas no estado atual, não correções aprovadas. Não foi produzido um novo APK durante a auditoria.
 
 ## Problemas do Vamo confirmados no código
 
@@ -164,9 +235,35 @@ Saída verificável: uma viagem corresponde a uma cobrança autorizada; repetiç
 | T19 | Atualizar APK instalado | Instalação aceita e dados esperados preservados. |
 | T20 | Conta A tentar acessar viagem da conta B | Backend recusa; não depender de esconder botões no cliente. |
 | T21 | Provedor repetir evento de cobrança | Uma cobrança/atualização por evento; conciliação verificável em ambiente de testes. |
+| T22 | Conferir preço antes e depois da viagem | Diferenciar estimativa e valor final; apresentar componentes e condições próprias, sem copiar tarifas da referência. |
+| T23 | Adicionar, remover e ordenar paradas | Itinerário consistente e cotação invalidada; executar na etapa em que paradas forem implementadas. |
+| T24 | Verificar embarque com código na operação de testes | Viagem só avança com verificação válida no backend; não tratar um código visual de demonstração como proteção operacional. |
+| T25 | Definir instruções opcionais de embarque/comunicação | Informação aparece no contexto correto e sua retirada é respeitada; não exigir divulgação de condição pessoal. |
+| T26 | Abrir ajuda e depois iniciar atendimento | Artigo não envia relato; início de atendimento e envio de mensagem têm ações claras e contexto da viagem. |
+| T27 | Consultar dados como passageiro, motorista e suporte | Somente dados necessários e autorizados por papel/estado; garantir restrição no servidor. |
+| T28 | Selecionar destino sem confirmar viagem | Pode alimentar recentes de busca, mas não cria viagem realizada, cobrança ou avaliação. |
 
 Esta matriz é uma especificação de testes futuros. Os casos não estão marcados como aprovados nesta auditoria.
 
-## Próximo passo dependente do aparelho
+## Ordem concreta da próxima implementação
 
-Liberar “Depuração USB (Configurações de segurança)” no Xiaomi, ou percorrer manualmente os fluxos. Então concluir as linhas pendentes da cobertura com evidências, revisar as prioridades e separar as observações reais das hipóteses de produto.
+O primeiro incremento deve continuar sendo uma demonstração e corrigir o ciclo principal. Esta é a ordem recomendada; nenhuma dessas correções foi aplicada ao aplicativo nesta auditoria.
+
+| Ordem | Entrega | Dependência | Evidência de conclusão |
+|---|---|---|---|
+| A01 | Estado único de rascunho/viagem e persistência com versão de dados. | Nenhuma integração externa. | Recarregar mantém escolhas válidas; dados inválidos/antigos têm recuperação definida. |
+| A02 | Navegação móvel com telas próprias, nomes visíveis e regras para Voltar. | A01. | Início, Viagens, Carteira e Conta são identificáveis; fechar painel não apaga viagem. |
+| A03 | Busca com texto separado do lugar escolhido e revisão completa do pedido. | A01–A02. | Mesma partida/destino em todas as telas; seleção pendente é explicitada. |
+| A04 | Agendamento completo e método de pagamento vinculados ao rascunho. | A01–A03. | Data, fuso, categoria e método reaparecem na revisão e no registro da simulação. |
+| A05 | Máquina de estados da viagem simulada, com avanço explícito de etapas. | A01–A04. | Procurando → a caminho → chegou → em viagem → concluída/cancelada; sem criar motoristas reais ou promessas de oferta. |
+| A06 | Histórico, detalhe, recibo demonstrativo e ajuda contextual. | A05. | Conclusão/cancelamento aparecem na lista e reabrem o registro correto. |
+| A07 | Cadastro local de favoritos e ajustes de acessibilidade dos painéis. | A01–A02. | Casa/Trabalho abrem editor; foco, rótulos e ampliação de texto passam por teste no Xiaomi. |
+| A08 | Assinatura persistente de desenvolvimento, incremento de versão e build em nuvem. | A01–A07 aprovados. | Novo APK atualiza o instalado preservando dados; nenhuma compilação local pesada. |
+
+Depois desse incremento, escolher e configurar os provedores e a infraestrutura para os marcos 2–4. A arquitetura precisa separar domínio da viagem, persistência, interfaces de mapa/cotação e telas; trocar a origem dos dados não pode reintroduzir inconsistências no resumo.
+
+### Critério de encerramento desta auditoria
+
+Foram entregues cobertura com limites explícitos, comparação funcional, 18 achados, 11 reproduções de diagnóstico no Vamo, plano de evolução e 28 cenários de aceite. As evidências pessoais ficam somente no diretório local ignorado. Não foram gerados relatos, avaliações, viagens ou pagamentos para testar a referência.
+
+As próximas verificações operacionais exigem ambiente de testes ou uma viagem real especificamente autorizada: passageiro e motorista de teste, disponibilidade/aceite, localização durante trajeto, comunicação, cancelamento com consequência financeira, cobrança, atendimento e recuperação de falhas. Essas verificações não podem ser substituídas por navegar nas telas.
