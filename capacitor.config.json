@@ -1,0 +1,9 @@
+{
+  "appId": "com.vamo.app",
+  "appName": "Vamo",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#f8f9f5",
+    "allowMixedContent": false
+  }
+}

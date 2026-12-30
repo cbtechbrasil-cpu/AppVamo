@@ -1,0 +1,27 @@
+{
+  "name": "vamo-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "android:build": "npm run android:sync && bash scripts/android.sh build",
+    "android:install": "bash scripts/android.sh install",
+    "android:devices": "bash scripts/android.sh devices"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "vite": "^6.1.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2",
+    "@fontsource/dm-sans": "^6.0.1",
+    "@fontsource/manrope": "^6.0.0"
+  }
+}

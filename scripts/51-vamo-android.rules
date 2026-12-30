@@ -1,0 +1,2 @@
+# Allow the local desktop user to debug a Xiaomi Android device over USB.
+SUBSYSTEM=="usb", ATTR{idVendor}=="2717", MODE="0660", GROUP="plugdev", TAG+="uaccess"
